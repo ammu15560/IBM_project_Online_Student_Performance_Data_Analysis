@@ -1,0 +1,129 @@
+{
+  "numerical": {
+    "math_score": {
+      "mean": 66.16,
+      "median": 66.0,
+      "std": 15.03,
+      "skew": -0.214,
+      "kurtosis": 0.014,
+      "q1": 57.0,
+      "q3": 77.0,
+      "iqr": 20.0,
+      "fence_low": 27.0,
+      "fence_high": 107.0,
+      "outliers_low": 7,
+      "outliers_high": 0,
+      "distribution_shape": "Approximately Normal (slight left skew)"
+    },
+    "reading_score": {
+      "mean": 69.22,
+      "median": 70.0,
+      "std": 14.51,
+      "skew": -0.228,
+      "kurtosis": -0.17,
+      "q1": 59.0,
+      "q3": 79.0,
+      "iqr": 20.0,
+      "fence_low": 29.0,
+      "fence_high": 109.0,
+      "outliers_low": 5,
+      "outliers_high": 0,
+      "distribution_shape": "Approximately Normal (slight left skew)"
+    },
+    "writing_score": {
+      "mean": 68.11,
+      "median": 69.0,
+      "std": 15.09,
+      "skew": -0.249,
+      "kurtosis": -0.175,
+      "q1": 58.0,
+      "q3": 79.0,
+      "iqr": 21.0,
+      "fence_low": 26.5,
+      "fence_high": 110.5,
+      "outliers_low": 4,
+      "outliers_high": 0,
+      "distribution_shape": "Approximately Normal (slight left skew)"
+    }
+  },
+  "categorical": {
+    "gender": {
+      "female": {
+        "count": 517,
+        "pct": 51.8
+      },
+      "male": {
+        "count": 482,
+        "pct": 48.2
+      }
+    },
+    "ethnicity": {
+      "group C": {
+        "count": 318,
+        "pct": 31.8
+      },
+      "group D": {
+        "count": 262,
+        "pct": 26.2
+      },
+      "group B": {
+        "count": 190,
+        "pct": 19.0
+      },
+      "group E": {
+        "count": 140,
+        "pct": 14.0
+      },
+      "group A": {
+        "count": 89,
+        "pct": 8.9
+      }
+    },
+    "parent_edu": {
+      "some college": {
+        "count": 226,
+        "pct": 22.6
+      },
+      "associate's degree": {
+        "count": 222,
+        "pct": 22.2
+      },
+      "high school": {
+        "count": 196,
+        "pct": 19.6
+      },
+      "some high school": {
+        "count": 178,
+        "pct": 17.8
+      },
+      "bachelor's degree": {
+        "count": 118,
+        "pct": 11.8
+      },
+      "master's degree": {
+        "count": 59,
+        "pct": 5.9
+      }
+    },
+    "lunch": {
+      "standard": {
+        "count": 645,
+        "pct": 64.6
+      },
+      "free/reduced": {
+        "count": 354,
+        "pct": 35.4
+      }
+    },
+    "test_prep": {
+      "none": {
+        "count": 641,
+        "pct": 64.2
+      },
+      "completed": {
+        "count": 358,
+        "pct": 35.8
+      }
+    }
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "overall": {
+    "math_score": {
+      "count": 999.0,
+      "mean": 66.16,
+      "std": 15.03,
+      "min": 8.0,
+      "25%": 57.0,
+      "50%": 66.0,
+      "75%": 77.0,
+      "max": 100.0
+    },
+    "reading_score": {
+      "count": 999.0,
+      "mean": 69.22,
+      "std": 14.51,
+      "min": 23.0,
+      "25%": 59.0,
+      "50%": 70.0,
+      "75%": 79.0,
+      "max": 100.0
+    },
+    "writing_score": {
+      "count": 999.0,
+      "mean": 68.11,
+      "std": 15.09,
+      "min": 15.0,
+      "25%": 58.0,
+      "50%": 69.0,
+      "75%": 79.0,
+      "max": 100.0
+    },
+    "avg_score": {
+      "count": 999.0,
+      "mean": 67.83,
+      "std": 14.14,
+      "min": 18.33,
+      "25%": 58.33,
+      "50%": 68.33,
+      "75%": 77.67,
+      "max": 100.0
+    }
+  },
+  "pass_fail": {
+    "Pass": 715,
+    "Fail": 284
+  },
+  "by_gender": {
+    "math_score": {
+      "female": 63.76,
+      "male": 68.73
+    },
+    "reading_score": {
+      "female": 72.72,
+      "male": 65.47
+    },
+    "writing_score": {
+      "female": 72.59,
+      "male": 63.31
+    }
+  },
+  "by_test_prep": {
+    "math_score": {
+      "completed": 69.7,
+      "none": 64.18
+    },
+    "reading_score": {
+      "completed": 73.89,
+      "none": 66.61
+    },
+    "writing_score": {
+      "completed": 74.42,
+      "none": 64.59
+    }
+  },
+  "by_parent_edu": {
+    "math_score": {
+      "some high school": 63.85,
+      "high school": 62.14,
+      "some college": 67.13,
+      "associate's degree": 67.88,
+      "bachelor's degree": 69.39,
+      "master's degree": 69.75
+    },
+    "reading_score": {
+      "some high school": 67.22,
+      "high school": 64.7,
+      "some college": 69.46,
+      "associate's degree": 70.93,
+      "bachelor's degree": 73.0,
+      "master's degree": 75.37
+    },
+    "writing_score": {
+      "some high school": 65.2,
+      "high school": 62.45,
+      "some college": 68.84,
+      "associate's degree": 69.9,
+      "bachelor's degree": 73.38,
+      "master's degree": 75.68
+    }
+  },
+  "by_ethnicity": {
+    "math_score": {
+      "group A": 61.63,
+      "group B": 63.45,
+      "group C": 64.67,
+      "group D": 67.36,
+      "group E": 73.82
+    },
+    "reading_score": {
+      "group A": 64.67,
+      "group B": 67.35,
+      "group C": 69.27,
+      "group D": 70.03,
+      "group E": 73.03
+    },
+    "writing_score": {
+      "group A": 62.67,
+      "group B": 65.6,
+      "group C": 68.01,
+      "group D": 70.15,
+      "group E": 71.41
+    }
+  },
+  "by_lunch": {
+    "math_score": {
+      "free/reduced": 59.09,
+      "standard": 70.03
+    },
+    "reading_score": {
+      "free/reduced": 64.79,
+      "standard": 71.65
+    },
+    "writing_score": {
+      "free/reduced": 63.17,
+      "standard": 70.82
+    }
+  },
+  "correlation": {
+    "math_score": {
+      "math_score": 1.0,
+      "reading_score": 0.815,
+      "writing_score": 0.799,
+      "avg_score": 0.917
+    },
+    "reading_score": {
+      "math_score": 0.815,
+      "reading_score": 1.0,
+      "writing_score": 0.954,
+      "avg_score": 0.97
+    },
+    "writing_score": {
+      "math_score": 0.799,
+      "reading_score": 0.954,
+      "writing_score": 1.0,
+      "avg_score": 0.965
+    },
+    "avg_score": {
+      "math_score": 0.917,
+      "reading_score": 0.97,
+      "writing_score": 0.965,
+      "avg_score": 1.0
+    }
+  },
+  "cleaning": {
+    "raw_rows": 1000,
+    "clean_rows": 999,
+    "checks": [
+      {
+        "check": "Missing Values",
+        "issue": "Cells with null/NaN values",
+        "found": 0,
+        "action": "No action needed \u2014 zero missing values found",
+        "rows_affected": 0,
+        "status": "clean"
+      },
+      {
+        "check": "Duplicate Rows",
+        "issue": "Identical rows repeated in the dataset",
+        "found": 0,
+        "action": "No action needed \u2014 zero duplicate rows found",
+        "rows_affected": 0,
+        "status": "clean"
+      },
+      {
+        "check": "Whitespace in Categories",
+        "issue": "Leading or trailing spaces in text values",
+        "found": 0,
+        "action": "No action needed \u2014 all categorical values are clean",
+        "rows_affected": 0,
+        "status": "clean"
+      },
+      {
+        "check": "Case Inconsistency",
+        "issue": "Mixed casing (e.g. 'Female' vs 'female') in categorical columns",
+        "found": 0,
+        "action": "No action needed \u2014 all values use consistent lowercase",
+        "rows_affected": 0,
+        "status": "clean"
+      },
+      {
+        "check": "Out-of-Range Score (Math = 0)",
+        "issue": "Math score of 0 is implausible; no other score in the dataset is below 8. Combined with reading=17 and writing=10 (both extreme low outliers), this row is a suspected data entry error or absent/invalid record.",
+        "found": 1,
+        "action": "Row removed from analysis",
+        "rows_affected": 1,
+        "flagged_rows": [
+          {
+            "row_index": 59,
+            "math_score": 0,
+            "reading_score": 17,
+            "writing_score": 10
+          }
+        ],
+        "status": "fixed"
+      }
+    ]
+  }
+}

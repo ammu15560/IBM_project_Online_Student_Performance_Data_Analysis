@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Performance — Data Analysis Report</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    background: #f0f2f5;
+    color: #1f2328;
+  }
+
+  /* ── TOP HEADER ── */
+  .page-header {
+    background: #1e3a5f;
+    color: #fff;
+    padding: 36px 40px 28px;
+    text-align: center;
+  }
+  .page-header h1 { font-size: 26px; font-weight: 700; letter-spacing: .3px; }
+  .page-header p  { font-size: 13px; color: #93b4d4; margin-top: 6px; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  /* ── SECTION HEADINGS ── */
+  .section-title {
+    font-size: 17px; font-weight: 700;
+    color: #1e3a5f;
+    border-left: 4px solid #3b82d4;
+    padding-left: 12px;
+    margin: 36px 0 16px;
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .kpi-card .kpi-value { font-size: 28px; font-weight: 700; color: #3b82d4; }
+  .kpi-card .kpi-label { font-size: 11px; color: #57606a; margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+  .kpi-card.green  .kpi-value { color: #34c89a; }
+  .kpi-card.red    .kpi-value { color: #e85d5d; }
+  .kpi-card.purple .kpi-value { color: #7c5cd8; }
+
+  /* ── STATS TABLE ── */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #e5e7eb; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
+  thead th {
+    background: #1e3a5f; color: #fff;
+    padding: 10px 14px; text-align: left;
+    font-weight: 600; white-space: nowrap;
+  }
+  tbody tr:nth-child(even) { background: #f7f8fa; }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid #e5e7eb; }
+  tbody tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ── CHARTS ── */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 20px;
+    margin-top: 4px;
+  }
+  .chart-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .chart-card h3 {
+    font-size: 13px; font-weight: 600; color: #57606a;
+    margin-bottom: 10px; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .chart-card img { width: 100%; height: auto; border-radius: 6px; display: block; }
+  .chart-card.full { grid-column: 1 / -1; }
+
+  /* ── INSIGHT BOXES ── */
+  .insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 14px; margin-top: 4px; }
+  .insight {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .insight h4 { font-size: 13px; font-weight: 700; color: #1e3a5f; margin-bottom: 8px; }
+  .insight ul { padding-left: 18px; color: #1f2328; font-size: 13px; }
+  .insight ul li { margin-bottom: 5px; }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; margin-right: 4px;
+  }
+  .tag-blue   { background: #dbeafe; color: #1d4ed8; }
+  .tag-green  { background: #d1fae5; color: #065f46; }
+  .tag-red    { background: #fee2e2; color: #991b1b; }
+  .tag-purple { background: #ede9fe; color: #5b21b6; }
+
+  /* ── DISTRIBUTION SECTION ── */
+  .dist-intro {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin-bottom: 22px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #1f2328;
+  }
+  .dist-intro strong { color: #1e3a5f; }
+
+  .dist-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 700px) { .dist-stat-grid { grid-template-columns: 1fr; } }
+
+  .dist-stat-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .dsc-header {
+    padding: 10px 16px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+    color: #fff;
+  }
+  .dsc-math    .dsc-header { background: #3b82d4; }
+  .dsc-reading .dsc-header { background: #0d7a55; }
+  .dsc-writing .dsc-header { background: #7c5cd8; }
+  .dsc-body { padding: 12px 16px; }
+  .dsc-row {
+    display: flex; justify-content: space-between;
+    font-size: 12.5px; padding: 3px 0;
+    border-bottom: 1px solid #f0f2f5;
+  }
+  .dsc-row:last-child { border-bottom: none; }
+  .dsc-row .dsc-label { color: #57606a; }
+  .dsc-row .dsc-val   { font-weight: 600; color: #1f2328; font-variant-numeric: tabular-nums; }
+  .dsc-shape {
+    margin-top: 8px; padding: 5px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 700;
+    display: inline-block;
+  }
+  .shape-normal { background: #d1fae5; color: #065f46; }
+  .shape-left   { background: #dbeafe; color: #1d4ed8; }
+  .shape-right  { background: #fef3c7; color: #92400e; }
+
+  .dist-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .dist-chart-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px;
+  }
+  .dist-chart-card.full { grid-column: 1 / -1; }
+  .dist-chart-card h3 {
+    font-size: 12px; font-weight: 700; color: #57606a;
+    text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px;
+  }
+  .dist-chart-card img { width: 100%; height: auto; border-radius: 6px; display: block; }
+
+  .cat-dist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 20px;
+    margin-bottom: 8px;
+  }
+  .cat-dist-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px;
+  }
+  .cat-dist-card h3 {
+    font-size: 12px; font-weight: 700; color: #57606a;
+    text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px;
+  }
+  .cat-dist-card img { width: 100%; height: auto; border-radius: 6px; display: block; }
+  .cat-dist-card.full { grid-column: 1 / -1; }
+
+  .dist-subsection { font-size: 14px; font-weight: 700; color: #1e3a5f; margin: 22px 0 12px; padding-left: 10px; border-left: 3px solid #e5e7eb; }
+
+  /* ── CORRELATION SECTION ── */
+  .corr-intro {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin-bottom: 22px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #1f2328;
+  }
+  .corr-intro strong { color: #1e3a5f; }
+
+  .corr-strength-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .corr-pair-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .corr-pair-card .cp-pair  { font-size: 12px; font-weight: 700; color: #57606a; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px; }
+  .corr-pair-card .cp-r     { font-size: 28px; font-weight: 700; }
+  .corr-pair-card .cp-label { font-size: 11px; margin-top: 4px; font-weight: 600; padding: 2px 8px; border-radius: 20px; display: inline-block; }
+  .cp-very-strong .cp-r     { color: #065f46; }
+  .cp-very-strong .cp-label { background: #d1fae5; color: #065f46; }
+  .cp-strong .cp-r          { color: #3b82d4; }
+  .cp-strong .cp-label      { background: #dbeafe; color: #1d4ed8; }
+  .cp-moderate .cp-r        { color: #f4a942; }
+  .cp-moderate .cp-label    { background: #fef3c7; color: #92400e; }
+  .cp-weak .cp-r            { color: #a0aec0; }
+  .cp-weak .cp-label        { background: #f0f2f5; color: #57606a; }
+
+  .corr-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  .corr-chart-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px;
+  }
+  .corr-chart-card.full { grid-column: 1 / -1; }
+  .corr-chart-card h3 {
+    font-size: 12px; font-weight: 700; color: #57606a;
+    text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px;
+  }
+  .corr-chart-card img { width: 100%; height: auto; border-radius: 6px; display: block; }
+
+  .corr-cat-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #e5e7eb; margin-bottom: 20px; }
+  .corr-cat-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; min-width: 560px; }
+  .corr-cat-table thead th { background: #1e3a5f; color: #fff; padding: 10px 14px; text-align: left; font-weight: 600; white-space: nowrap; }
+  .corr-cat-table tbody tr:nth-child(even) { background: #f7f8fa; }
+  .corr-cat-table tbody td { padding: 9px 14px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+  .corr-cat-table tbody tr:last-child td { border-bottom: none; }
+
+  .corr-bar {
+    display: inline-block;
+    height: 10px; border-radius: 5px; vertical-align: middle; margin-left: 8px;
+    background: #3b82d4;
+  }
+
+  /* ── DATA CLEANING SECTION ── */
+  .cleaning-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .clean-kpi {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px 18px;
+    text-align: center;
+  }
+  .clean-kpi .ck-val  { font-size: 26px; font-weight: 700; }
+  .clean-kpi .ck-lab  { font-size: 11px; color: #57606a; text-transform: uppercase; letter-spacing: .5px; margin-top: 4px; }
+  .ck-blue   .ck-val  { color: #3b82d4; }
+  .ck-green  .ck-val  { color: #34c89a; }
+  .ck-orange .ck-val  { color: #f4a942; }
+
+  .checks-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #e5e7eb; margin-bottom: 20px; }
+  .checks-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; min-width: 640px; }
+  .checks-table thead th {
+    background: #1e3a5f; color: #fff;
+    padding: 10px 14px; text-align: left; font-weight: 600; white-space: nowrap;
+  }
+  .checks-table tbody tr:nth-child(even) { background: #f7f8fa; }
+  .checks-table tbody td { padding: 9px 14px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  .checks-table tbody tr:last-child td { border-bottom: none; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+  }
+  .status-clean { background: #d1fae5; color: #065f46; }
+  .status-fixed { background: #fef3c7; color: #92400e; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot-clean { background: #34c89a; }
+  .dot-fixed { background: #f4a942; }
+
+  .flagged-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+  .flagged-box h4 { font-size: 13px; font-weight: 700; color: #92400e; margin-bottom: 10px; }
+  .flagged-box p  { font-size: 13px; color: #1f2328; margin-bottom: 8px; line-height: 1.6; }
+
+  .before-after {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .ba-card {
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+  }
+  .ba-before { background: #fee2e2; border: 1px solid #fca5a5; }
+  .ba-after  { background: #d1fae5; border: 1px solid #6ee7b7; }
+  .ba-card h5 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  .ba-before h5 { color: #991b1b; }
+  .ba-after  h5 { color: #065f46; }
+  .ba-card ul { padding-left: 16px; line-height: 1.8; }
+
+  /* ── AI ASSISTANT ── */
+  .ai-section {
+    background: #f7f8fa;
+    border-top: 2px solid #e5e7eb;
+    padding: 40px 24px 48px;
+    margin-top: 48px;
+  }
+  .ai-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .ai-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 6px;
+  }
+  .ai-header .ai-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: #1e3a5f;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ai-header .ai-icon svg { display: block; }
+  .ai-title { font-size: 17px; font-weight: 700; color: #1e3a5f; }
+  .ai-subtitle { font-size: 13px; color: #57606a; margin-bottom: 20px; }
+
+  .api-key-row {
+    display: flex; gap: 10px; align-items: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .api-key-row label { font-size: 12.5px; font-weight: 600; color: #57606a; white-space: nowrap; }
+  .api-key-input {
+    flex: 1; min-width: 220px;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: "Courier New", monospace;
+    background: #fff;
+    color: #1f2328;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .api-key-input:focus { border-color: #3b82d4; }
+  .api-key-toggle {
+    padding: 7px 14px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+    color: #57606a;
+    white-space: nowrap;
+  }
+  .api-key-toggle:hover { background: #f0f2f5; }
+
+  .ai-chatbox {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 420px;
+  }
+  .ai-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ai-messages::-webkit-scrollbar { width: 5px; }
+  .ai-messages::-webkit-scrollbar-track { background: #f7f8fa; }
+  .ai-messages::-webkit-scrollbar-thumb { background: #c0cad6; border-radius: 4px; }
+
+  .msg { display: flex; gap: 10px; align-items: flex-start; max-width: 88%; }
+  .msg.user  { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.bot   { align-self: flex-start; }
+
+  .msg-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .msg.user  .msg-avatar { background: #3b82d4; color: #fff; }
+  .msg.bot   .msg-avatar { background: #1e3a5f; color: #fff; font-size: 11px; }
+
+  .msg-bubble {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.user .msg-bubble { background: #3b82d4; color: #fff; border-top-right-radius: 3px; }
+  .msg.bot  .msg-bubble { background: #f0f2f5; color: #1f2328; border-top-left-radius: 3px; }
+  .msg.bot  .msg-bubble.error { background: #fee2e2; color: #991b1b; }
+
+  .typing-indicator { display: flex; gap: 5px; align-items: center; padding: 4px 0; }
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #93b4d4;
+    animation: typing-bounce 1.2s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: .2s; }
+  .typing-dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes typing-bounce {
+    0%,60%,100% { transform: translateY(0); opacity: .5; }
+    30%          { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .ai-input-row {
+    display: flex; gap: 0;
+    border-top: 1px solid #e5e7eb;
+    background: #fff;
+  }
+  .ai-input {
+    flex: 1;
+    padding: 13px 16px;
+    border: none; outline: none;
+    font-size: 14px; font-family: inherit;
+    color: #1f2328;
+    resize: none;
+    background: transparent;
+    line-height: 1.5;
+    max-height: 120px;
+  }
+  .ai-input::placeholder { color: #a0aec0; }
+  .ai-send-btn {
+    padding: 0 20px;
+    background: #1e3a5f;
+    color: #fff;
+    border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: .2px;
+    transition: background .15s;
+    flex-shrink: 0;
+  }
+  .ai-send-btn:hover   { background: #2a4f80; }
+  .ai-send-btn:disabled{ background: #93b4d4; cursor: not-allowed; }
+
+  .ai-hint {
+    font-size: 11.5px; color: #a0aec0;
+    margin-top: 10px;
+    text-align: center;
+  }
+  .ai-suggestion-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .ai-suggestion {
+    padding: 5px 12px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 20px;
+    font-size: 12px; color: #1e3a5f;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+  }
+  .ai-suggestion:hover { background: #dbeafe; border-color: #3b82d4; }
+
+  /* ── STUDENT & PROJECT INFO ── */
+  .info-section {
+    margin-top: 48px;
+    border-top: 2px solid #e5e7eb;
+    padding-top: 32px;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 20px;
+  }
+  @media (max-width: 700px) { .info-grid { grid-template-columns: 1fr; } }
+  .info-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 20px 24px;
+  }
+  .info-card h3 {
+    font-size: 13px; font-weight: 700;
+    color: #1e3a5f;
+    text-transform: uppercase; letter-spacing: .5px;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .info-row {
+    display: flex; gap: 8px;
+    font-size: 13px; line-height: 1.6;
+    padding: 4px 0;
+    border-bottom: 1px solid #f0f2f5;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-label {
+    font-weight: 600; color: #57606a;
+    min-width: 80px; flex-shrink: 0;
+  }
+  .info-value { color: #1f2328; }
+  .info-desc {
+    font-size: 13px; color: #1f2328; line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .info-link { color: #3b82d4; word-break: break-all; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center; font-size: 11px; color: #a0aec0;
+    padding: 24px 0 32px;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 40px;
+  }
+
+  /* ── ABOUT DATA SECTION ── */
+  .about-desc {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #1f2328;
+  }
+  .about-desc strong { color: #1e3a5f; }
+
+  .data-table-wrap {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .data-table-scroll {
+    overflow-y: auto;
+    max-height: 252px;
+    overflow-x: auto;
+  }
+  .data-table-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+  .data-table-scroll::-webkit-scrollbar-track { background: #f0f2f5; }
+  .data-table-scroll::-webkit-scrollbar-thumb { background: #c0cad6; border-radius: 4px; }
+
+  .data-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 12.5px; min-width: 820px; }
+  .data-table thead { position: sticky; top: 0; z-index: 2; }
+  .data-table thead th {
+    padding: 10px 13px;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+    font-size: 12px;
+    letter-spacing: .2px;
+    border-right: 1px solid rgba(255,255,255,0.15);
+  }
+  .data-table thead th:last-child { border-right: none; }
+
+  .col-cat    { background: #2563a8; color: #fff; }
+  .col-num    { background: #0d7a55; color: #fff; }
+
+  .data-table tbody tr:nth-child(even) { background: #f7f8fa; }
+  .data-table tbody tr:hover           { background: #eef3fb; }
+  .data-table tbody td {
+    padding: 8px 13px;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+  }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .data-table tbody td.td-cat { color: #1d4ed8; }
+  .data-table tbody td.td-num { color: #065f46; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  .col-legend {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    margin-top: 12px;
+    font-size: 12.5px;
+  }
+  .col-legend-item { display: flex; align-items: center; gap: 7px; }
+  .col-legend-dot  { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; }
+  .dot-cat { background: #2563a8; }
+  .dot-num { background: #0d7a55; }
+
+  .col-desc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .col-desc-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .col-desc-badge {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-top: 2px;
+  }
+  .badge-cat { background: #dbeafe; color: #1d4ed8; }
+  .badge-num { background: #d1fae5; color: #065f46; }
+  .col-desc-text { font-size: 12.5px; color: #1f2328; line-height: 1.5; }
+  .col-desc-text strong { font-size: 12px; color: #1e3a5f; display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════════════════════════════════ -->
+<header class="page-header">
+  <h1>Student Performance — Data Analysis Report</h1>
+  <p>Dataset: 1,000 students &nbsp;·&nbsp; 8 variables &nbsp;·&nbsp; Analysed with Python (pandas · matplotlib · numpy) &nbsp;·&nbsp; December 2026</p>
+</header>
+
+<div class="container">
+
+  <!-- ══ ABOUT DATA ══════════════════════════════════════════════════════════ -->
+  <h2 class="section-title">About the Data</h2>
+
+  <div class="about-desc">
+    This dataset captures the academic performance of <strong>1,000 students</strong> across three subjects —
+    <strong>Math</strong>, <strong>Reading</strong>, and <strong>Writing</strong> — along with five background
+    attributes: gender, race/ethnicity group, parental level of education, lunch plan, and test preparation
+    course status. It is commonly used to study how demographic and socioeconomic factors influence student
+    outcomes. The data contains <strong>no missing values</strong> and <strong>no duplicates</strong>, making it
+    analysis-ready. There are <strong>5 categorical columns</strong> and <strong>3 numerical columns</strong>.
+  </div>
+
+  <!-- data table: 7 rows visible, rest scrollable -->
+  <div class="data-table-wrap">
+    <div class="data-table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="col-cat">gender</th>
+            <th class="col-cat">race / ethnicity</th>
+            <th class="col-cat">parental education</th>
+            <th class="col-cat">lunch</th>
+            <th class="col-cat">test prep course</th>
+            <th class="col-num">math score</th>
+            <th class="col-num">reading score</th>
+            <th class="col-num">writing score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="td-cat">female</td><td class="td-cat">group B</td><td class="td-cat">bachelor's degree</td><td class="td-cat">standard</td><td class="td-cat">none</td><td class="td-num">72</td><td class="td-num">72</td><td class="td-num">74</td></tr>
+          <tr><td class="td-cat">female</td><td class="td-cat">group C</td><td class="td-cat">some college</td><td class="td-cat">standard</td><td class="td-cat">completed</td><td class="td-num">69</td><td class="td-num">90</td><td class="td-num">88</td></tr>
+          <tr><td class="td-cat">female</td><td class="td-cat">group B</td><td class="td-cat">master's degree</td><td class="td-cat">standard</td><td class="td-cat">none</td><td class="td-num">90</td><td class="td-num">95</td><td class="td-num">93</td></tr>
+          <tr><td class="td-cat">male</td><td class="td-cat">group A</td><td class="td-cat">associate's degree</td><td class="td-cat">free/reduced</td><td class="td-cat">none</td><td class="td-num">47</td><td class="td-num">57</td><td class="td-num">44</td></tr>
+          <tr><td class="td-cat">male</td><td class="td-cat">group C</td><td class="td-cat">some college</td><td class="td-cat">standard</td><td class="td-cat">none</td><td class="td-num">76</td><td class="td-num">78</td><td class="td-num">75</td></tr>
+          <tr><td class="td-cat">female</td><td class="td-cat">group B</td><td class="td-cat">associate's degree</td><td class="td-cat">standard</td><td class="td-cat">none</td><td class="td-num">71</td><td class="td-num">83</td><td class="td-num">78</td></tr>
+          <tr><td class="td-cat">female</td><td class="td-cat">group B</td><td class="td-cat">some college</td><td class="td-cat">standard</td><td class="td-cat">completed</td><td class="td-num">88</td><td class="td-num">95</td><td class="td-num">92</td></tr>
+          <tr><td class="td-cat">male</td><td class="td-cat">group B</td><td class="td-cat">some college</td><td class="td-cat">free/reduced</td><td class="td-cat">none</td><td class="td-num">40</td><td class="td-num">43</td><td class="td-num">39</td></tr>
+          <tr><td class="td-cat">male</td><td class="td-cat">group D</td><td class="td-cat">high school</td><td class="td-cat">free/reduced</td><td class="td-cat">completed</td><td class="td-num">64</td><td class="td-num">64</td><td class="td-num">67</td></tr>
+          <tr><td class="td-cat">female</td><td class="td-cat">group B</td><td class="td-cat">high school</td><td class="td-cat">free/reduced</td><td class="td-cat">none</td><td class="td-num">38</td><td class="td-num">60</td><td class="td-num">50</td></tr>
+          <tr><td class="td-cat">male</td><td class="td-cat">group C</td><td class="td-cat">associate's degree</td><td class="td-cat">standard</td><td class="td-cat">none</td><td class="td-num">58</td><td class="td-num">54</td><td class="td-num">52</td></tr>
+          <tr><td class="td-cat">male</td><td class="td-cat">group D</td><td class="td-cat">associate's degree</td><td class="td-cat">standard</td><td class="td-cat">none</td><td class="td-num">40</td><td class="td-num">52</td><td class="td-num">43</td></tr>
+          <tr><td class="td-cat">female</td><td class="td-cat">group B</td><td class="td-cat">high school</td><td class="td-cat">standard</td><td class="td-cat">none</td><td class="td-num">65</td><td class="td-num">81</td><td class="td-num">73</td></tr>
+          <tr><td class="td-cat">male</td><td class="td-cat">group A</td><td class="td-cat">some college</td><td class="td-cat">standard</td><td class="td-cat">completed</td><td class="td-num">78</td><td class="td-num">72</td><td class="td-num">70</td></tr>
+          <tr><td class="td-cat">female</td><td class="td-cat">group A</td><td class="td-cat">master's degree</td><td class="td-cat">standard</td><td class="td-cat">none</td><td class="td-num">50</td><td class="td-num">53</td><td class="td-num">58</td></tr>
+          <tr><td class="td-cat">female</td><td class="td-cat">group C</td><td class="td-cat">some high school</td><td class="td-cat">standard</td><td class="td-cat">none</td><td class="td-num">69</td><td class="td-num">75</td><td class="td-num">78</td></tr>
+          <tr><td class="td-cat">male</td><td class="td-cat">group C</td><td class="td-cat">high school</td><td class="td-cat">standard</td><td class="td-cat">none</td><td class="td-num">88</td><td class="td-num">89</td><td class="td-num">86</td></tr>
+          <tr><td class="td-cat">female</td><td class="td-cat">group B</td><td class="td-cat">some high school</td><td class="td-cat">free/reduced</td><td class="td-cat">none</td><td class="td-num">18</td><td class="td-num">32</td><td class="td-num">28</td></tr>
+          <tr><td class="td-cat">male</td><td class="td-cat">group C</td><td class="td-cat">master's degree</td><td class="td-cat">free/reduced</td><td class="td-cat">completed</td><td class="td-num">46</td><td class="td-num">42</td><td class="td-num">46</td></tr>
+          <tr><td class="td-cat">female</td><td class="td-cat">group C</td><td class="td-cat">associate's degree</td><td class="td-cat">free/reduced</td><td class="td-cat">none</td><td class="td-num">54</td><td class="td-num">58</td><td class="td-num">61</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- colour legend -->
+  <div class="col-legend">
+    <div class="col-legend-item"><div class="col-legend-dot dot-cat"></div><span><strong>Categorical</strong> — text values, groups or labels</span></div>
+    <div class="col-legend-item"><div class="col-legend-dot dot-num"></div><span><strong>Numerical</strong> — measurable scores (integers 0–100)</span></div>
+  </div>
+
+  <!-- one-line column descriptions -->
+  <div class="col-desc-grid">
+    <div class="col-desc-card">
+      <span class="col-desc-badge badge-cat">CAT</span>
+      <div class="col-desc-text"><strong>gender</strong>Student's gender — either <em>female</em> or <em>male</em>.</div>
+    </div>
+    <div class="col-desc-card">
+      <span class="col-desc-badge badge-cat">CAT</span>
+      <div class="col-desc-text"><strong>race / ethnicity</strong>Student's ethnicity group, anonymised as Group A through Group E.</div>
+    </div>
+    <div class="col-desc-card">
+      <span class="col-desc-badge badge-cat">CAT</span>
+      <div class="col-desc-text"><strong>parental level of education</strong>Highest education level attained by the student's parent or guardian.</div>
+    </div>
+    <div class="col-desc-card">
+      <span class="col-desc-badge badge-cat">CAT</span>
+      <div class="col-desc-text"><strong>lunch</strong>Whether the student receives a standard or free/reduced-price lunch plan.</div>
+    </div>
+    <div class="col-desc-card">
+      <span class="col-desc-badge badge-cat">CAT</span>
+      <div class="col-desc-text"><strong>test preparation course</strong>Whether the student completed a test preparation course before exams.</div>
+    </div>
+    <div class="col-desc-card">
+      <span class="col-desc-badge badge-num">NUM</span>
+      <div class="col-desc-text"><strong>math score</strong>Student's score (0–100) on the Mathematics subject exam.</div>
+    </div>
+    <div class="col-desc-card">
+      <span class="col-desc-badge badge-num">NUM</span>
+      <div class="col-desc-text"><strong>reading score</strong>Student's score (0–100) on the Reading subject exam.</div>
+    </div>
+    <div class="col-desc-card">
+      <span class="col-desc-badge badge-num">NUM</span>
+      <div class="col-desc-text"><strong>writing score</strong>Student's score (0–100) on the Writing subject exam.</div>
+    </div>
+  </div>
+
+  <!-- ══ DATA CLEANING ══════════════════════════════════════════════════════ -->
+  <h2 class="section-title">Data Cleaning</h2>
+
+  <!-- summary KPIs -->
+  <div class="cleaning-summary">
+    <div class="clean-kpi ck-blue">
+      <div class="ck-val">1,000</div>
+      <div class="ck-lab">Rows Before Cleaning</div>
+    </div>
+    <div class="clean-kpi ck-green">
+      <div class="ck-val">999</div>
+      <div class="ck-lab">Rows After Cleaning</div>
+    </div>
+    <div class="clean-kpi ck-orange">
+      <div class="ck-val">1</div>
+      <div class="ck-lab">Rows Removed</div>
+    </div>
+    <div class="clean-kpi ck-green">
+      <div class="ck-val">5 / 5</div>
+      <div class="ck-lab">Checks Passed / Run</div>
+    </div>
+  </div>
+
+  <!-- checks table -->
+  <div class="checks-table-wrap">
+    <table class="checks-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Check</th>
+          <th>What was looked for</th>
+          <th>Found</th>
+          <th>Action taken</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><strong>Missing Values</strong></td>
+          <td>Null or NaN cells in any column</td>
+          <td>0</td>
+          <td>None required</td>
+          <td><span class="status-badge status-clean"><span class="status-dot dot-clean"></span>Clean</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>Duplicate Rows</strong></td>
+          <td>Identical rows repeated in the dataset</td>
+          <td>0</td>
+          <td>None required</td>
+          <td><span class="status-badge status-clean"><span class="status-dot dot-clean"></span>Clean</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><strong>Whitespace in Categories</strong></td>
+          <td>Leading / trailing spaces in text columns</td>
+          <td>0</td>
+          <td>None required</td>
+          <td><span class="status-badge status-clean"><span class="status-dot dot-clean"></span>Clean</span></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><strong>Case Inconsistency</strong></td>
+          <td>Mixed capitalisation across categorical values</td>
+          <td>0</td>
+          <td>None required</td>
+          <td><span class="status-badge status-clean"><span class="status-dot dot-clean"></span>Clean</span></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><strong>Out-of-Range Score</strong></td>
+          <td>Score values outside valid range (1–100)</td>
+          <td><strong>1 row</strong> — Math = 0</td>
+          <td>Row removed from analysis</td>
+          <td><span class="status-badge status-fixed"><span class="status-dot dot-fixed"></span>Fixed</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- flagged row detail -->
+  <div class="flagged-box">
+    <h4>⚠ Flagged Row Detail — Row #59 (0-indexed)</h4>
+    <p>
+      One row was identified as a suspected <strong>data entry error or invalid record</strong>.
+      The student received a <strong>Math score of 0</strong> — the only zero in the entire dataset.
+      The next lowest math score is <strong>8</strong>. The same row also shows extreme low values in
+      Reading (<strong>17</strong>) and Writing (<strong>10</strong>), far below the group average of
+      <strong>52.8 / 65.6 / 64.1</strong> for similar students (same gender, ethnicity, lunch type).
+      A score of exactly 0 combined with extreme lows across all three subjects strongly indicates
+      an absent student, a data entry mistake, or a corrupt record — not a legitimate performance measurement.
+    </p>
+
+    <div class="before-after">
+      <div class="ba-card ba-before">
+        <h5>Before Cleaning</h5>
+        <ul>
+          <li>1,000 rows in dataset</li>
+          <li>Row #59 included: Math = <strong>0</strong>, Reading = <strong>17</strong>, Writing = <strong>10</strong></li>
+          <li>Math score minimum = 0 (skewed low)</li>
+          <li>Artificially pulls down Math mean and overall statistics</li>
+        </ul>
+      </div>
+      <div class="ba-card ba-after">
+        <h5>After Cleaning</h5>
+        <ul>
+          <li>999 rows (1 invalid row removed)</li>
+          <li>Math score minimum = <strong>8</strong> (realistic)</li>
+          <li>All remaining scores fall within plausible range</li>
+          <li>Statistics now reflect genuine student performance</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DATA DISTRIBUTION ══════════════════════════════════════════════════ -->
+  <h2 class="section-title">Data Distribution</h2>
+
+  <div class="dist-intro">
+    Understanding how each column's values are distributed reveals the shape, spread, and balance of the
+    dataset before any analysis. <strong>Numerical columns</strong> (scores) are examined with histograms
+    overlaid with a normal curve and box plots that expose outliers and quartile spread.
+    <strong>Categorical columns</strong> are shown as bar charts to reveal class imbalance or dominance.
+  </div>
+
+  <!-- ── NUMERICAL ──────────────────────────────────────────────── -->
+  <div class="dist-subsection">Numerical Columns — Score Distributions</div>
+
+  <!-- stat summary cards (one per score column) -->
+  <div class="dist-stat-grid">
+    <div class="dist-stat-card dsc-math">
+      <div class="dsc-header">Math Score</div>
+      <div class="dsc-body">
+        <div class="dsc-row"><span class="dsc-label">Mean</span><span class="dsc-val">66.16</span></div>
+        <div class="dsc-row"><span class="dsc-label">Median</span><span class="dsc-val">66.0</span></div>
+        <div class="dsc-row"><span class="dsc-label">Std Dev</span><span class="dsc-val">15.03</span></div>
+        <div class="dsc-row"><span class="dsc-label">Skewness</span><span class="dsc-val">−0.214</span></div>
+        <div class="dsc-row"><span class="dsc-label">Kurtosis</span><span class="dsc-val">+0.014</span></div>
+        <div class="dsc-row"><span class="dsc-label">IQR (Q1 → Q3)</span><span class="dsc-val">57 → 77</span></div>
+        <div class="dsc-row"><span class="dsc-label">Outliers (low / high)</span><span class="dsc-val">7 / 0</span></div>
+        <span class="dsc-shape shape-normal">≈ Normal (slight left skew)</span>
+      </div>
+    </div>
+    <div class="dist-stat-card dsc-reading">
+      <div class="dsc-header">Reading Score</div>
+      <div class="dsc-body">
+        <div class="dsc-row"><span class="dsc-label">Mean</span><span class="dsc-val">69.22</span></div>
+        <div class="dsc-row"><span class="dsc-label">Median</span><span class="dsc-val">70.0</span></div>
+        <div class="dsc-row"><span class="dsc-label">Std Dev</span><span class="dsc-val">14.51</span></div>
+        <div class="dsc-row"><span class="dsc-label">Skewness</span><span class="dsc-val">−0.228</span></div>
+        <div class="dsc-row"><span class="dsc-label">Kurtosis</span><span class="dsc-val">−0.170</span></div>
+        <div class="dsc-row"><span class="dsc-label">IQR (Q1 → Q3)</span><span class="dsc-val">59 → 79</span></div>
+        <div class="dsc-row"><span class="dsc-label">Outliers (low / high)</span><span class="dsc-val">5 / 0</span></div>
+        <span class="dsc-shape shape-normal">≈ Normal (slight left skew)</span>
+      </div>
+    </div>
+    <div class="dist-stat-card dsc-writing">
+      <div class="dsc-header">Writing Score</div>
+      <div class="dsc-body">
+        <div class="dsc-row"><span class="dsc-label">Mean</span><span class="dsc-val">68.11</span></div>
+        <div class="dsc-row"><span class="dsc-label">Median</span><span class="dsc-val">69.0</span></div>
+        <div class="dsc-row"><span class="dsc-label">Std Dev</span><span class="dsc-val">15.09</span></div>
+        <div class="dsc-row"><span class="dsc-label">Skewness</span><span class="dsc-val">−0.249</span></div>
+        <div class="dsc-row"><span class="dsc-label">Kurtosis</span><span class="dsc-val">−0.175</span></div>
+        <div class="dsc-row"><span class="dsc-label">IQR (Q1 → Q3)</span><span class="dsc-val">58 → 79</span></div>
+        <div class="dsc-row"><span class="dsc-label">Outliers (low / high)</span><span class="dsc-val">4 / 0</span></div>
+        <span class="dsc-shape shape-normal">≈ Normal (slight left skew)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- histogram + normal curve -->
+  <div class="dist-chart-grid">
+    <div class="dist-chart-card full">
+      <h3>Histograms — Score frequency with normal curve overlay (red dashed), mean line (red solid) &amp; median line (orange dotted)</h3>
+      <img src="d1_score_histograms.png" alt="Score Histograms">
+    </div>
+  </div>
+
+  <!-- box plots -->
+  <div class="dist-chart-grid">
+    <div class="dist-chart-card">
+      <h3>Box Plots — Quartile spread, whiskers &amp; outliers across all three scores</h3>
+      <img src="d2_score_boxplots.png" alt="Score Box Plots">
+    </div>
+    <div class="dist-chart-card">
+      <h3>Box Plots by Gender — Score spread comparison between female and male students</h3>
+      <img src="d7_gender_boxplots.png" alt="Gender Box Plots">
+    </div>
+  </div>
+
+  <!-- reading guide -->
+  <div class="dist-intro" style="margin-top:0; margin-bottom:24px; background:#f7f8fa; border-color:#e5e7eb;">
+    <strong>How to read a box plot:</strong>
+    The <strong>box</strong> spans Q1 (25th pct) to Q3 (75th pct) — the middle 50% of data.
+    The <strong>red line</strong> inside is the median. <strong>Whiskers</strong> extend to 1.5× IQR beyond the box.
+    Points outside the whiskers are <strong>outliers</strong>. All three scores show outliers only on the low end —
+    no student scored unusually high, but a small number scored far below average.
+  </div>
+
+  <!-- ── CATEGORICAL ─────────────────────────────────────────────── -->
+  <div class="dist-subsection">Categorical Columns — Class Frequencies</div>
+
+  <div class="cat-dist-grid">
+    <div class="cat-dist-card">
+      <h3>Gender — 2 categories, nearly balanced</h3>
+      <img src="d3_gender_dist.png" alt="Gender Distribution">
+    </div>
+    <div class="cat-dist-card">
+      <h3>Lunch Type &amp; Test Prep — 2 categories each, both skewed toward majority class</h3>
+      <img src="d6_lunch_testprep_dist.png" alt="Lunch and Test Prep Distribution">
+    </div>
+    <div class="cat-dist-card">
+      <h3>Race / Ethnicity — 5 groups, Group C &amp; D dominant</h3>
+      <img src="d4_ethnicity_dist.png" alt="Ethnicity Distribution">
+    </div>
+    <div class="cat-dist-card">
+      <h3>Parental Education — 6 levels ordered low → high, skewed toward lower education</h3>
+      <img src="d5_parent_edu_dist.png" alt="Parental Education Distribution">
+    </div>
+  </div>
+
+  <!-- categorical insight -->
+  <div class="dist-intro" style="margin-top:16px; margin-bottom:0; background:#f7f8fa; border-color:#e5e7eb;">
+    <strong>Key distribution observations:</strong>
+    Gender is nearly balanced (51.8% female / 48.2% male). Ethnicity is dominated by Group C (31.8%) and
+    Group D (26.2%), while Group A is the smallest (8.9%). Two-thirds of students have a standard lunch plan
+    (64.6%) and did not complete test prep (64.2%). Parental education skews toward lower levels —
+    "Some College" (22.6%) and "Associate's Degree" (22.2%) are most common; "Master's Degree" is the rarest at 5.9%.
+  </div>
+
+  <!-- ══ CORRELATION ════════════════════════════════════════════════════════ -->
+  <h2 class="section-title">Correlation Analysis</h2>
+
+  <div class="corr-intro">
+    Correlation measures how strongly two variables move together.
+    A <strong>Pearson r</strong> close to <strong>+1</strong> means a strong positive relationship
+    (one goes up, the other goes up). Close to <strong>0</strong> means little to no linear relationship.
+    Below we look at two things: <strong>score-to-score</strong> correlations (numerical vs numerical)
+    and <strong>feature-to-score</strong> correlations — how each categorical background factor,
+    encoded as a number, relates to student performance.
+  </div>
+
+  <!-- ── SCORE-TO-SCORE ──────────────────────────────────── -->
+  <div class="dist-subsection">Numerical — Score vs Score Correlations</div>
+
+  <div class="corr-strength-grid">
+    <div class="corr-pair-card cp-very-strong">
+      <div class="cp-pair">Reading ↔ Writing</div>
+      <div class="cp-r">0.954</div>
+      <div class="cp-label">Very Strong</div>
+    </div>
+    <div class="corr-pair-card cp-strong">
+      <div class="cp-pair">Math ↔ Reading</div>
+      <div class="cp-r">0.815</div>
+      <div class="cp-label">Strong</div>
+    </div>
+    <div class="corr-pair-card cp-strong">
+      <div class="cp-pair">Math ↔ Writing</div>
+      <div class="cp-r">0.799</div>
+      <div class="cp-label">Strong</div>
+    </div>
+    <div class="corr-pair-card cp-very-strong">
+      <div class="cp-pair">Math ↔ Average</div>
+      <div class="cp-r">0.917</div>
+      <div class="cp-label">Very Strong</div>
+    </div>
+    <div class="corr-pair-card cp-very-strong">
+      <div class="cp-pair">Reading ↔ Average</div>
+      <div class="cp-r">0.970</div>
+      <div class="cp-label">Very Strong</div>
+    </div>
+    <div class="corr-pair-card cp-very-strong">
+      <div class="cp-pair">Writing ↔ Average</div>
+      <div class="cp-r">0.965</div>
+      <div class="cp-label">Very Strong</div>
+    </div>
+  </div>
+
+  <div class="corr-chart-grid">
+    <div class="corr-chart-card">
+      <h3>Score Correlation Heatmap — Pearson r with strength labels</h3>
+      <img src="c1_score_heatmap.png" alt="Score Heatmap">
+    </div>
+    <div class="corr-chart-card">
+      <h3>Full Feature Correlation Matrix — All features + scores (encoded)</h3>
+      <img src="c4_full_heatmap.png" alt="Full Heatmap">
+    </div>
+  </div>
+
+  <div class="corr-chart-grid">
+    <div class="corr-chart-card full">
+      <h3>Score-to-Score Scatter Plots — Each dot is one student; red line is the regression trend</h3>
+      <img src="c2_score_scatter_pairs.png" alt="Score Scatter Pairs">
+    </div>
+  </div>
+
+  <div class="corr-intro" style="margin-top:0; margin-bottom:24px; background:#f7f8fa; border-color:#e5e7eb;">
+    <strong>Interpretation:</strong> Reading and Writing are almost perfectly correlated (r = 0.954) —
+    students who read well also write well. Math has a strong but slightly weaker tie to both (r ≈ 0.80).
+    All three scores are very strongly correlated to the overall average, confirming that
+    <strong>performance is consistent across subjects</strong> — strong students tend to be strong everywhere.
+  </div>
+
+  <!-- ── FEATURE-TO-SCORE ────────────────────────────────── -->
+  <div class="dist-subsection">Categorical Features — Correlation with Average Score</div>
+
+  <div class="corr-cat-table-wrap">
+    <table class="corr-cat-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Encoding Used</th>
+          <th>Pearson r with Avg Score</th>
+          <th>Strength</th>
+          <th>Direction of Effect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Lunch Type</strong></td>
+          <td>free/reduced = 0 &nbsp;·&nbsp; standard = 1</td>
+          <td><strong>0.287</strong><span class="corr-bar" style="width:80px"></span></td>
+          <td><span class="tag tag-green">Moderate</span></td>
+          <td>Standard lunch → higher avg (70.84 vs 62.35)</td>
+        </tr>
+        <tr>
+          <td><strong>Test Preparation</strong></td>
+          <td>none = 0 &nbsp;·&nbsp; completed = 1</td>
+          <td><strong>0.256</strong><span class="corr-bar" style="width:66px"></span></td>
+          <td><span class="tag tag-green">Moderate</span></td>
+          <td>Completed test prep → higher avg (72.67 vs 65.13)</td>
+        </tr>
+        <tr>
+          <td><strong>Parental Education</strong></td>
+          <td>Some High School = 1 → Master's = 6</td>
+          <td><strong>0.202</strong><span class="corr-bar" style="width:52px"></span></td>
+          <td><span class="tag tag-blue">Weak–Moderate</span></td>
+          <td>Higher parent edu → higher avg (65.4 → 73.6)</td>
+        </tr>
+        <tr>
+          <td><strong>Ethnicity</strong></td>
+          <td>Group A = 1 → Group E = 5</td>
+          <td><strong>0.186</strong><span class="corr-bar" style="width:46px"></span></td>
+          <td><span class="tag tag-blue">Weak–Moderate</span></td>
+          <td>Group E scores highest (72.75), Group A lowest (62.99)</td>
+        </tr>
+        <tr>
+          <td><strong>Gender</strong></td>
+          <td>male = 0 &nbsp;·&nbsp; female = 1</td>
+          <td><strong>0.136</strong><span class="corr-bar" style="width:32px"></span></td>
+          <td><span class="tag tag-purple">Weak</span></td>
+          <td>Females slightly higher overall avg (69.69 vs 65.84), but males lead in Math</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="corr-chart-grid">
+    <div class="corr-chart-card">
+      <h3>Correlation Strength Bar Chart — Feature r-values vs Average Score (sorted strongest → weakest)</h3>
+      <img src="c3_cat_correlation_bar.png" alt="Categorical Correlation Bar">
+    </div>
+    <div class="corr-chart-card">
+      <h3>Average Score by Each Factor — 4-panel bar charts (gender, lunch, test prep, parental edu)</h3>
+      <img src="c5_avg_by_factor.png" alt="Avg Score by Factor">
+    </div>
+  </div>
+
+  <div class="corr-chart-grid">
+    <div class="corr-chart-card full">
+      <h3>Scatter: Average Score vs Each Feature — jitter on binary variables, red regression trend line</h3>
+      <img src="c6_scatter_vs_avg.png" alt="Scatter vs Avg Score">
+    </div>
+  </div>
+
+  <div class="corr-intro" style="margin-top:0; margin-bottom:0; background:#f7f8fa; border-color:#e5e7eb;">
+    <strong>Key takeaway:</strong>
+    <strong>Lunch type</strong> is the strongest single predictor of average score (r = 0.287) —
+    a clear socioeconomic signal. <strong>Test preparation</strong> is second (r = 0.256), making it
+    the most <em>actionable</em> lever available. <strong>Parental education</strong> and
+    <strong>ethnicity</strong> show weak-to-moderate links. <strong>Gender</strong> has the weakest
+    overall correlation (r = 0.136), though the gap is subject-specific — males lead in Math,
+    females lead in Reading and Writing. No single categorical feature is a strong predictor on
+    its own — student outcomes are shaped by a <em>combination</em> of factors.
+  </div>
+
+  <!-- ══ KPI SUMMARY ════════════════════════════════════════════════════════ -->
+  <h2 class="section-title">At a Glance</h2>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-value">1,000</div>
+      <div class="kpi-label">Total Students</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">66.1</div>
+      <div class="kpi-label">Avg Math Score</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">69.2</div>
+      <div class="kpi-label">Avg Reading Score</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">68.1</div>
+      <div class="kpi-label">Avg Writing Score</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-value">715</div>
+      <div class="kpi-label">Passed (avg ≥ 60)</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-value">285</div>
+      <div class="kpi-label">Failed (avg &lt; 60)</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-value">71.5%</div>
+      <div class="kpi-label">Pass Rate</div>
+    </div>
+  </div>
+
+  <!-- ══ DESCRIPTIVE STATISTICS ═════════════════════════════════════════════ -->
+  <h2 class="section-title">Descriptive Statistics</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th class="num">Math Score</th>
+          <th class="num">Reading Score</th>
+          <th class="num">Writing Score</th>
+          <th class="num">Average Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Count</td>    <td class="num">1,000</td> <td class="num">1,000</td> <td class="num">1,000</td> <td class="num">1,000</td></tr>
+        <tr><td>Mean</td>     <td class="num">66.09</td> <td class="num">69.17</td> <td class="num">68.05</td> <td class="num">67.77</td></tr>
+        <tr><td>Std Dev</td>  <td class="num">15.16</td> <td class="num">14.60</td> <td class="num">15.20</td> <td class="num">14.26</td></tr>
+        <tr><td>Min</td>      <td class="num">0</td>     <td class="num">17</td>    <td class="num">10</td>    <td class="num">9.00</td></tr>
+        <tr><td>25th pct</td> <td class="num">57</td>    <td class="num">59</td>    <td class="num">57.75</td> <td class="num">58.33</td></tr>
+        <tr><td>Median</td>   <td class="num">66</td>    <td class="num">70</td>    <td class="num">69</td>    <td class="num">68.33</td></tr>
+        <tr><td>75th pct</td> <td class="num">77</td>    <td class="num">79</td>    <td class="num">79</td>    <td class="num">77.67</td></tr>
+        <tr><td>Max</td>      <td class="num">100</td>   <td class="num">100</td>   <td class="num">100</td>   <td class="num">100</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══ SCORE DISTRIBUTIONS ════════════════════════════════════════════════ -->
+  <h2 class="section-title">Score Distributions</h2>
+  <div class="chart-grid">
+    <div class="chart-card full">
+      <h3>Histogram — Math, Reading &amp; Writing Scores</h3>
+      <img src="01_score_distribution.png" alt="Score Distribution">
+    </div>
+  </div>
+
+  <!-- ══ PASS / FAIL ════════════════════════════════════════════════════════ -->
+  <h2 class="section-title">Pass / Fail Analysis</h2>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Pass / Fail Breakdown (average score ≥ 60 = Pass)</h3>
+      <img src="07_pass_fail_pie.png" alt="Pass Fail Pie">
+    </div>
+    <div class="chart-card">
+      <h3>Math vs Reading Score Scatter (by Gender)</h3>
+      <img src="09_math_vs_reading_scatter.png" alt="Math vs Reading Scatter">
+    </div>
+  </div>
+
+  <!-- ══ GENDER ══════════════════════════════════════════════════════════════ -->
+  <h2 class="section-title">Gender Analysis</h2>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Average Score by Gender</h3>
+      <img src="02_gender_scores.png" alt="Gender Scores">
+    </div>
+    <div class="chart-card" style="display:flex;flex-direction:column;justify-content:center;">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Gender</th><th class="num">Math</th><th class="num">Reading</th><th class="num">Writing</th></tr></thead>
+          <tbody>
+            <tr><td>Female</td><td class="num">63.63</td><td class="num">72.61</td><td class="num">72.47</td></tr>
+            <tr><td>Male</td>  <td class="num">68.73</td><td class="num">65.47</td><td class="num">63.31</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="insights" style="margin-top:14px;">
+        <div class="insight">
+          <h4>Key Findings</h4>
+          <ul>
+            <li><strong>Males</strong> score <strong>+5.1 pts</strong> higher in Math.</li>
+            <li><strong>Females</strong> score <strong>+7.1 pts</strong> higher in Reading.</li>
+            <li><strong>Females</strong> score <strong>+9.2 pts</strong> higher in Writing.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TEST PREPARATION ════════════════════════════════════════════════════ -->
+  <h2 class="section-title">Test Preparation Course</h2>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Impact of Test Preparation on Scores</h3>
+      <img src="03_test_prep_impact.png" alt="Test Prep Impact">
+    </div>
+    <div class="chart-card" style="display:flex;flex-direction:column;justify-content:center;">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Test Prep</th><th class="num">Math</th><th class="num">Reading</th><th class="num">Writing</th></tr></thead>
+          <tbody>
+            <tr><td>Completed</td><td class="num">69.70</td><td class="num">73.89</td><td class="num">74.42</td></tr>
+            <tr><td>None</td>     <td class="num">64.08</td><td class="num">66.53</td><td class="num">64.50</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="insights" style="margin-top:14px;">
+        <div class="insight">
+          <h4>Key Findings</h4>
+          <ul>
+            <li>Completing test prep boosts Math by <strong>+5.6 pts</strong>.</li>
+            <li>Reading improves by <strong>+7.4 pts</strong>.</li>
+            <li>Writing sees the biggest gain: <strong>+9.9 pts</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PARENTAL EDUCATION ══════════════════════════════════════════════════ -->
+  <h2 class="section-title">Parental Level of Education</h2>
+  <div class="chart-grid">
+    <div class="chart-card full">
+      <h3>Scores by Parental Education Level</h3>
+      <img src="04_parent_edu_scores.png" alt="Parental Education Scores">
+    </div>
+  </div>
+  <div class="table-wrap" style="margin-top:16px;">
+    <table>
+      <thead><tr><th>Parental Education</th><th class="num">Math</th><th class="num">Reading</th><th class="num">Writing</th></tr></thead>
+      <tbody>
+        <tr><td>Some High School</td>  <td class="num">63.50</td><td class="num">66.94</td><td class="num">64.89</td></tr>
+        <tr><td>High School</td>       <td class="num">62.14</td><td class="num">64.70</td><td class="num">62.45</td></tr>
+        <tr><td>Some College</td>      <td class="num">67.13</td><td class="num">69.46</td><td class="num">68.84</td></tr>
+        <tr><td>Associate's Degree</td><td class="num">67.88</td><td class="num">70.93</td><td class="num">69.90</td></tr>
+        <tr><td>Bachelor's Degree</td> <td class="num">69.39</td><td class="num">73.00</td><td class="num">73.38</td></tr>
+        <tr><td>Master's Degree</td>   <td class="num">69.75</td><td class="num">75.37</td><td class="num">75.68</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══ ETHNICITY ═══════════════════════════════════════════════════════════ -->
+  <h2 class="section-title">Ethnicity Group Analysis</h2>
+  <div class="chart-grid">
+    <div class="chart-card full">
+      <h3>Average Scores by Ethnicity Group</h3>
+      <img src="05_ethnicity_scores.png" alt="Ethnicity Scores">
+    </div>
+  </div>
+  <div class="table-wrap" style="margin-top:16px;">
+    <table>
+      <thead><tr><th>Ethnicity</th><th class="num">Math</th><th class="num">Reading</th><th class="num">Writing</th></tr></thead>
+      <tbody>
+        <tr><td>Group A</td><td class="num">61.63</td><td class="num">64.67</td><td class="num">62.67</td></tr>
+        <tr><td>Group B</td><td class="num">63.45</td><td class="num">67.35</td><td class="num">65.60</td></tr>
+        <tr><td>Group C</td><td class="num">64.46</td><td class="num">69.10</td><td class="num">67.83</td></tr>
+        <tr><td>Group D</td><td class="num">67.36</td><td class="num">70.03</td><td class="num">70.15</td></tr>
+        <tr><td>Group E</td><td class="num">73.82</td><td class="num">73.03</td><td class="num">71.41</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══ LUNCH TYPE ══════════════════════════════════════════════════════════ -->
+  <h2 class="section-title">Lunch Type Analysis</h2>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Average Score by Lunch Type</h3>
+      <img src="06_lunch_scores.png" alt="Lunch Scores">
+    </div>
+    <div class="chart-card" style="display:flex;flex-direction:column;justify-content:center;">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Lunch</th><th class="num">Math</th><th class="num">Reading</th><th class="num">Writing</th></tr></thead>
+          <tbody>
+            <tr><td>Standard</td>    <td class="num">70.03</td><td class="num">71.65</td><td class="num">70.82</td></tr>
+            <tr><td>Free/Reduced</td><td class="num">58.92</td><td class="num">64.65</td><td class="num">63.02</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="insights" style="margin-top:14px;">
+        <div class="insight">
+          <h4>Key Findings</h4>
+          <ul>
+            <li>Standard lunch students score <strong>+11.1 pts</strong> more in Math.</li>
+            <li>Largest gap in Math; Reading gap is <strong>+7.0 pts</strong>.</li>
+            <li>Suggests a strong socioeconomic influence on performance.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CORRELATION ═════════════════════════════════════════════════════════ -->
+  <h2 class="section-title">Score Correlation</h2>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Correlation Heatmap</h3>
+      <img src="08_correlation_heatmap.png" alt="Correlation Heatmap">
+    </div>
+    <div class="chart-card" style="display:flex;flex-direction:column;justify-content:center;">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pair</th><th class="num">Correlation</th><th>Strength</th></tr></thead>
+          <tbody>
+            <tr><td>Reading ↔ Writing</td><td class="num">0.955</td><td><span class="tag tag-green">Very Strong</span></td></tr>
+            <tr><td>Math ↔ Reading</td>   <td class="num">0.818</td><td><span class="tag tag-blue">Strong</span></td></tr>
+            <tr><td>Math ↔ Writing</td>   <td class="num">0.803</td><td><span class="tag tag-blue">Strong</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="insights" style="margin-top:14px;">
+        <div class="insight">
+          <h4>Interpretation</h4>
+          <ul>
+            <li>Reading &amp; Writing are highly co-linear (r = 0.955).</li>
+            <li>All three scores show strong positive correlation — students who perform well in one tend to perform well overall.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ KEY PERFORMANCE INDICATORS ════════════════════════════════════════ -->
+  <h2 class="section-title">Key Performance Indicators</h2>
+
+  <!-- Row 1 — Score KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-value">1,000</div>
+      <div class="kpi-label">Total Students</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">66.1</div>
+      <div class="kpi-label">Avg Math Score</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">69.2</div>
+      <div class="kpi-label">Avg Reading Score</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">68.1</div>
+      <div class="kpi-label">Avg Writing Score</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">67.8</div>
+      <div class="kpi-label">Overall Avg Score</div>
+    </div>
+  </div>
+
+  <!-- Row 2 — Pass / Fail / Spread KPIs -->
+  <div class="kpi-grid" style="margin-top:14px;">
+    <div class="kpi-card green">
+      <div class="kpi-value">715</div>
+      <div class="kpi-label">Students Passed (avg ≥ 60)</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-value">285</div>
+      <div class="kpi-label">Students Failed (avg &lt; 60)</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-value">71.5%</div>
+      <div class="kpi-label">Pass Rate</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-value">28.5%</div>
+      <div class="kpi-label">Fail Rate</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-value">0.954</div>
+      <div class="kpi-label">Reading ↔ Writing Corr.</div>
+    </div>
+  </div>
+
+  <!-- Row 3 — Factor Impact KPIs -->
+  <div class="kpi-grid" style="margin-top:14px; margin-bottom:8px;">
+    <div class="kpi-card">
+      <div class="kpi-value">+9.9</div>
+      <div class="kpi-label">Writing Boost (Test Prep)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">+11.1</div>
+      <div class="kpi-label">Math Boost (Standard Lunch)</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-value">+10.3</div>
+      <div class="kpi-label">Score Gain (Master's vs HS)</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-value">73.8</div>
+      <div class="kpi-label">Top Group Avg (Group E)</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-value">63.0</div>
+      <div class="kpi-label">Bottom Group Avg (Group A)</div>
+    </div>
+  </div>
+
+  <!-- ══ KEY INSIGHTS ════════════════════════════════════════════════════════ -->
+  <h2 class="section-title">Summary of Key Insights</h2>
+  <div class="insights">
+    <div class="insight">
+      <h4>📊 Overall Performance</h4>
+      <ul>
+        <li>71.5% of students passed (avg ≥ 60).</li>
+        <li>Reading is the strongest subject on average (69.2).</li>
+        <li>Math has the widest score range (0 – 100).</li>
+      </ul>
+    </div>
+    <div class="insight">
+      <h4>⚧ Gender</h4>
+      <ul>
+        <li>Males outperform in Math (+5 pts).</li>
+        <li>Females outperform in Reading (+7 pts) and Writing (+9 pts).</li>
+      </ul>
+    </div>
+    <div class="insight">
+      <h4>📚 Test Preparation</h4>
+      <ul>
+        <li>Test prep completers score 6–10 pts higher across all subjects.</li>
+        <li>Biggest benefit seen in Writing (+9.9 pts).</li>
+      </ul>
+    </div>
+    <div class="insight">
+      <h4>🎓 Parental Education</h4>
+      <ul>
+        <li>Clear upward trend: higher parental education → higher student scores.</li>
+        <li>Master's degree parents produce students ~10 pts above High School parents.</li>
+      </ul>
+    </div>
+    <div class="insight">
+      <h4>🍱 Lunch Type</h4>
+      <ul>
+        <li>Students on standard lunch score 7–11 pts higher than free/reduced.</li>
+        <li>Strongest socioeconomic signal in the dataset.</li>
+      </ul>
+    </div>
+    <div class="insight">
+      <h4>🌍 Ethnicity</h4>
+      <ul>
+        <li>Group E consistently scores highest across all subjects.</li>
+        <li>Group A consistently scores lowest (Math gap of 12 pts vs Group E).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══ STUDENT & PROJECT DETAILS ══════════════════════════════════════════ -->
+  <div class="info-section">
+    <h2 class="section-title" style="margin-top:0;">Student &amp; Project Details</h2>
+    <div class="info-grid">
+
+      <!-- Student Details -->
+      <div class="info-card">
+        <h3>Student Details</h3>
+        <div class="info-row"><span class="info-label">Name</span><span class="info-value">Amritha Varshini</span></div>
+        <div class="info-row"><span class="info-label">Roll</span><span class="info-value">26250111</span></div>
+        <div class="info-row"><span class="info-label">Branch</span><span class="info-value">MCA</span></div>
+        <div class="info-row"><span class="info-label">Year</span><span class="info-value">1st Year</span></div>
+        <div class="info-row"><span class="info-label">College</span><span class="info-value">St. Aloysius</span></div>
+        <div class="info-row"><span class="info-label">Date</span><span class="info-value">19/12/2026</span></div>
+      </div>
+
+      <!-- Project Details -->
+      <div class="info-card">
+        <h3>Project Details</h3>
+        <div class="info-row"><span class="info-label">Title</span><span class="info-value">Online Student Performance — Data Analysis</span></div>
+        <div class="info-row" style="align-items:flex-start;"><span class="info-label">Description</span><span class="info-value">This project focuses on analyzing student exam performance to identify the factors that influence academic achievement. Using the Students Performance in Exams dataset from Kaggle, which contains 1,000 student records and 8 attributes, the project explores how factors such as gender, race/ethnicity, parental education level, lunch type, and test preparation courses relate to students' academic scores. The analysis examines students' performance in Mathematics, Reading, and Writing, identifying patterns, relationships, and differences across these subjects.</span></div>
+        <div class="info-row"><span class="info-label">Data Source</span><span class="info-value">Kaggle</span></div>
+        <div class="info-row" style="align-items:flex-start;"><span class="info-label">Source Link</span><span class="info-value"><a class="info-link" href="https://www.kaggle.com/datasets/spscientist/students-performance-in-exams" target="_blank">kaggle.com/datasets/spscientist/students-performance-in-exams</a></span></div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ══ AI ASSISTANT ══════════════════════════════════════════════════════════ -->
+<section class="ai-section">
+  <div class="ai-inner">
+
+    <div class="ai-header">
+      <div class="ai-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.38-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.35-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
+          <circle cx="9" cy="14" r="1" fill="#fff" stroke="none"/>
+          <circle cx="15" cy="14" r="1" fill="#fff" stroke="none"/>
+        </svg>
+      </div>
+      <span class="ai-title">AI Assistant — Ask About This Data</span>
+    </div>
+    <p class="ai-subtitle">Powered by Groq. Enter your Groq API key to ask questions about the dataset and analysis findings.</p>
+
+    <!-- API Key row -->
+    <div class="api-key-row">
+      <label for="groqApiKey">Groq API Key:</label>
+      <input type="password" id="groqApiKey" class="api-key-input" placeholder="gsk_..." autocomplete="off" spellcheck="false">
+      <button class="api-key-toggle" onclick="toggleKeyVisibility()">Show</button>
+    </div>
+
+    <!-- Suggestion chips -->
+    <div class="ai-suggestion-row" id="suggestionRow">
+      <button class="ai-suggestion" onclick="useSuggestion(this)">What factors most influence student scores?</button>
+      <button class="ai-suggestion" onclick="useSuggestion(this)">How does test preparation affect performance?</button>
+      <button class="ai-suggestion" onclick="useSuggestion(this)">Which subject has the highest average score?</button>
+      <button class="ai-suggestion" onclick="useSuggestion(this)">What is the pass rate and how is it calculated?</button>
+      <button class="ai-suggestion" onclick="useSuggestion(this)">Compare male vs female performance across subjects.</button>
+      <button class="ai-suggestion" onclick="useSuggestion(this)">What does the correlation between reading and writing tell us?</button>
+    </div>
+
+    <!-- Chat box -->
+    <div class="ai-chatbox">
+      <div class="ai-messages" id="aiMessages">
+        <div class="msg bot">
+          <div class="msg-avatar">AI</div>
+          <div class="msg-bubble">Hello! I'm your AI assistant for this student performance analysis. Enter your Groq API key above and ask me anything about the dataset, findings, or charts — I'm here to help.</div>
+        </div>
+      </div>
+      <div class="ai-input-row">
+        <textarea class="ai-input" id="aiInput" rows="1" placeholder="Ask a question about the data or analysis…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="ai-send-btn" id="aiSendBtn" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+    <p class="ai-hint">Your API key is used only in your browser and is never stored or sent anywhere except directly to the Groq API.</p>
+
+  </div>
+</section>
+
+<footer class="footer">
+  Made with IBM Bob &nbsp;·&nbsp; Python analysis (pandas · matplotlib · numpy) &nbsp;·&nbsp; December 2026
+</footer>
+
+<script>
+// ── Context injected into every request ────────────────────────────────────
+const SYSTEM_PROMPT = `You are an expert data analyst assistant for a student performance analysis project.
+
+DATASET SUMMARY:
+- 1,000 students (after cleaning: 999 valid records), 8 columns
+- 5 categorical columns: gender, race/ethnicity (Group A–E), parental level of education, lunch type, test preparation course
+- 3 numerical columns: math score, reading score, writing score (all 0–100)
+- Data source: Kaggle "Students Performance in Exams"
+
+KEY STATISTICS:
+- Average scores: Math 66.1 | Reading 69.2 | Writing 68.1 | Overall avg 67.8
+- Pass rate (avg score ≥ 60): 71.5% (715 students passed, 285 failed)
+- Math score range: 8–100 (1 outlier row with score=0 was removed)
+- Score distributions are approximately normal with a slight left skew
+
+GENDER ANALYSIS:
+- Males avg Math: ~68.7 | Females avg Math: ~63.6 (males +5 pts)
+- Females avg Reading: ~72.6 | Males avg Reading: ~65.5 (females +7 pts)
+- Females avg Writing: ~72.5 | Males avg Writing: ~63.3 (females +9 pts)
+- Overall: females avg 69.69, males avg 65.84
+
+TEST PREPARATION:
+- Completed: Math 69.70 | Reading 73.89 | Writing 74.42
+- None: Math 64.08 | Reading 66.53 | Writing 64.50
+- Boost: Math +5.6 pts | Reading +7.4 pts | Writing +9.9 pts
+
+LUNCH TYPE (socioeconomic proxy):
+- Standard: Math 70.03 | Reading 71.65 | Writing 70.82
+- Free/Reduced: Math 58.92 | Reading 64.65 | Writing 63.02
+- Gap: Math +11.1 pts | Reading +7.0 pts (largest socioeconomic signal)
+
+PARENTAL EDUCATION (low to high):
+- Some High School: avg ~65.1 | High School: avg ~63.1
+- Some College: avg ~68.5 | Associate's: avg ~69.6
+- Bachelor's: avg ~71.9 | Master's: avg ~73.6
+- Trend: higher parental education → higher scores (+10.3 pts Master's vs HS)
+
+ETHNICITY:
+- Group A: Math 61.63 | Reading 64.67 | Writing 62.67 (avg ~63.0)
+- Group B: Math 63.45 | Reading 67.35 | Writing 65.60
+- Group C: Math 64.46 | Reading 69.10 | Writing 67.83
+- Group D: Math 67.36 | Reading 70.03 | Writing 70.15
+- Group E: Math 73.82 | Reading 73.03 | Writing 71.41 (avg ~72.75) — highest
+- Group A is lowest, Group E is highest (12-point Math gap)
+
+CORRELATIONS (Pearson r):
+- Reading ↔ Writing: 0.954 (Very Strong)
+- Math ↔ Reading: 0.815 (Strong)
+- Math ↔ Writing: 0.799 (Strong)
+- Lunch type vs avg score: r = 0.287 (strongest categorical predictor)
+- Test prep vs avg score: r = 0.256
+- Parental education vs avg score: r = 0.202
+- Ethnicity vs avg score: r = 0.186
+- Gender vs avg score: r = 0.136 (weakest)
+
+DATA CLEANING:
+- 1 row removed: row #59 had Math=0, Reading=17, Writing=10 (suspected data entry error)
+- 5 checks run: missing values, duplicates, whitespace, case inconsistency, out-of-range scores
+- 4 checks passed clean, 1 fixed (out-of-range score)
+
+Answer questions clearly and concisely. When relevant, cite specific numbers from the dataset. If asked something outside the scope of this dataset, politely say so. Keep answers focused and readable.`;
+
+// ── State ───────────────────────────────────────────────────────────────────
+const history = [];
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+function toggleKeyVisibility() {
+  const inp = document.getElementById('groqApiKey');
+  const btn = event.currentTarget;
+  if (inp.type === 'password') { inp.type = 'text';     btn.textContent = 'Hide'; }
+  else                         { inp.type = 'password'; btn.textContent = 'Show'; }
+}
+
+function useSuggestion(btn) {
+  const input = document.getElementById('aiInput');
+  input.value = btn.textContent;
+  autoResize(input);
+  input.focus();
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function appendMessage(role, text, extraClass) {
+  const container = document.getElementById('aiMessages');
+  const wrapper   = document.createElement('div');
+  wrapper.className = 'msg ' + role;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = role === 'user' ? 'You' : 'AI';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble' + (extraClass ? ' ' + extraClass : '');
+  bubble.textContent = text;
+
+  wrapper.appendChild(avatar);
+  wrapper.appendChild(bubble);
+  container.appendChild(wrapper);
+  container.scrollTop = container.scrollHeight;
+  return bubble;
+}
+
+function showTyping() {
+  const container = document.getElementById('aiMessages');
+  const wrapper   = document.createElement('div');
+  wrapper.className = 'msg bot';
+  wrapper.id = 'typingIndicator';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = 'AI';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+
+  wrapper.appendChild(avatar);
+  wrapper.appendChild(bubble);
+  container.appendChild(wrapper);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+// ── Main send ───────────────────────────────────────────────────────────────
+async function sendMessage() {
+  const apiKey  = document.getElementById('groqApiKey').value.trim();
+  const inputEl = document.getElementById('aiInput');
+  const sendBtn = document.getElementById('aiSendBtn');
+  const text    = inputEl.value.trim();
+
+  if (!text) return;
+
+  if (!apiKey) {
+    appendMessage('bot', 'Please enter your Groq API key above before sending a message.', 'error');
+    return;
+  }
+
+  // Show user message
+  appendMessage('user', text);
+  history.push({ role: 'user', content: text });
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+
+  // Disable input while waiting
+  sendBtn.disabled = true;
+  inputEl.disabled = true;
+  showTyping();
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey
+      },
+      body: JSON.stringify({
+        model: 'llama3-8b-8192',
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          ...history
+        ],
+        temperature: 0.4,
+        max_tokens: 1024
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      const msg = err.error && err.error.message ? err.error.message : 'HTTP ' + response.status;
+      throw new Error(msg);
+    }
+
+    const data   = await response.json();
+    const reply  = data.choices[0].message.content.trim();
+    history.push({ role: 'assistant', content: reply });
+
+    removeTyping();
+    appendMessage('bot', reply);
+
+  } catch (err) {
+    removeTyping();
+    appendMessage('bot', 'Error: ' + err.message, 'error');
+    // Remove failed user message from history
+    history.pop();
+  } finally {
+    sendBtn.disabled = false;
+    inputEl.disabled = false;
+    inputEl.focus();
+  }
+}
+</script>
+
+</body>
+</html>
